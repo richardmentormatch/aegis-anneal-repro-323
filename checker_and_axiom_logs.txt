@@ -1,0 +1,507 @@
+========================================================================================
+ORIGINAL #7933344221 RUN — TARGET 1 (`plus`) `cargo-anneal verify --paranoid-quorum`
+========================================================================================
+[1/6] Staging inputs and resolving request ... ok (2 ms)
+[2/6] Capturing Rust MIR (aegis_plus) ... ok (2731 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (12660 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (1626 ms)
+[5/6] Elaborating Lean modules (62/62, 58 cached) ... ok (2143 ms)
+[6/6] Auditing kernel replay and input bindings ... ok (143108 ms)
+[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `aegis_plus` (edition 2024, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (0 required bodies + 0 required owners unverified):
+               - plus
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:c43b886cd4bd21e67b2f61e1a51f30137b1080618b69bf881f362bf8aa3cfc79]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Axioms     : [propext] (4897 replayed kernel declarations, 0 sorry)
+  Assumptions: 4 Stage-0 TCB assumption(s):
+               - faithful pinned compiler capture
+               - experimental pointer-free MIR semantics
+               - Lean kernel and admitted foundation
+               - intact compiler and verification environment
+  Deferred   : complete review-surface reporting; source-to-deployed-binary correspondence
+  Req Digest : 51ac6557f53cd1a086aa12b048c9a5ef56924917f9f6af94a73baf634e2ccd3c
+  Cap Digest : 4d7983e5ab6078184c4fd7b79ad17d4b96eb56f65b19655a1ecfae86d9f3f0c9
+  Mdl Digest : b177c9e8b7f5a15bf7cbaa4dc18253e27f3b8486a2b2a48f87cae434517f1977
+  Timing     : 2586 ms capture, 157629 ms proof+audit, 160418 ms total
+  Artifacts  : ./target1_plus_art
+  Receipt    : ./target1_plus_receipt.json
+
+========================================================================================
+ORIGINAL #7933344221 RUN — TARGET 2 (`compact_size`) `cargo-anneal verify` + RSS
+========================================================================================
+[1/6] Staging inputs and resolving request ... ok (1 ms)
+[2/6] Capturing Rust MIR (aegis_compact_size) ... ok (2725 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (12799 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (1192 ms)
+[5/6] Elaborating Lean modules (63/63, 59 cached) ... ok (7439 ms)
+[6/6] Auditing kernel replay and input bindings ... ok (103189 ms)
+[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `aegis_compact_size` (edition 2024, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (0 required bodies + 0 required owners unverified):
+               - compact_size
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:321586640afec992960c3ebe7849652ec23b88fe12db05dc7a5caebe31740a24]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Axioms     : [propext] (5023 replayed kernel declarations, 0 sorry)
+  Assumptions: 4 Stage-0 TCB assumption(s):
+               - faithful pinned compiler capture
+               - experimental pointer-free MIR semantics
+               - Lean kernel and admitted foundation
+               - intact compiler and verification environment
+  Deferred   : complete review-surface reporting; source-to-deployed-binary correspondence
+  Req Digest : c2186a1ade253bbf9dd59ce6f2dfeb4a67d5eb61fd23bb251b597392625e00ab
+  Cap Digest : 0caac2832aff3ed0828b1215070d1320ed148ba9d7a778c00751847fbe311451
+  Mdl Digest : b177c9e8b7f5a15bf7cbaa4dc18253e27f3b8486a2b2a48f87cae434517f1977
+  Timing     : 2575 ms capture, 122372 ms proof+audit, 125161 ms total
+  Artifacts  : ./target2_compact_size_art
+  Receipt    : ./target2_compact_size_receipt.json
+EXIT=0 WALL=127.52s PEAK_RSS=1447.2 MiB (1481952 KiB)
+
+========================================================================================
+ORIGINAL #7933344221 RUN — MUTANT AST BREAK & REFACTORS A/B `--fast-check`
+========================================================================================
+=== Mutant diff ===
+--- ./target2_compact_size/lib.rs	2026-12-22 00:52:22.986208073 +0000
++++ ./target2_mutant_le253/lib.rs	2026-12-22 01:12:30.498819719 +0000
+@@ -1,5 +1,5 @@
+ fn compact_size(n: usize) -> u64 {
+-    if n < 253 {
++    if n <= 253 {
+         1
+     } else if n <= 0xffff {
+         3
+=== Running cargo-anneal verify on mutant (must fail closed, exit != 0) ===
+WARNING: running in --fast-check unverified dev-only mode ([6/6] kernel replay and audit skipped); result is UNVERIFIED_DEV_ONLY and TAINTED (no receipt emitted)
+[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, exit 1)  [TAINTED RUN: fast_check_dev_mode]
+  ! TAINT    : fast_check_dev_mode (--fast-check)
+  Diagnostic : Proof.lean:130:27: error:
+  | Type mismatch
+  |   rfl
+  | has type
+  |   ?m.8 = ?m.8
+  | but is expected to have type
+  |   symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN]) = some compactPaths
+  Diagnostic : Proof.lean:127:16: error:
+  | Not a definitional equality: the left-hand side
+  |   symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN])
+  | is not definitionally equal to the right-hand side
+  |   some compactPaths
+  Detail     : Lean exited with status 1
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Hint       : Proof.lean:130:27: Type mismatch rfl has type ?m.8 = ?m.8 but is expected to have type symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.bod... (+1 more Lean diagnostic(s)). Check that the Rust body satisfies `Spec` and that indices/types in `Proof.lean` match `Captured.program`.
+MUTANT_FAST_CHECK_EXIT=1
+=== Refactor A diff (extra local binding, 0 Proof.lean edits) ===
+--- ./target2_compact_size/lib.rs	2026-12-22 00:52:22.986208073 +0000
++++ ./target2_refactor_local/lib.rs	2026-12-22 01:13:00.609135969 +0000
+@@ -1,5 +1,6 @@
+ fn compact_size(n: usize) -> u64 {
+-    if n < 253 {
++    let m = n;
++    if m < 253 {
+         1
+     } else if n <= 0xffff {
+         3
+WARNING: running in --fast-check unverified dev-only mode ([6/6] kernel replay and audit skipped); result is UNVERIFIED_DEV_ONLY and TAINTED (no receipt emitted)
+[UNVERIFIED_DEV_ONLY] PROOF ELABORATION PASSED (--fast-check; [6/6] kernel replay skipped -- NO RECEIPT)
+  ! TAINT    : fast_check_dev_mode (--fast-check) -- [6/6] kernel replay & target audit skipped
+  Subject    : crate `aegis_compact_size` (edition 2024, target x86_64-unknown-linux-gnu)
+  Elaborated : 63 target module(s) (kernel replay skipped) [elaboration kernel TC enabled]
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Timing     : 2661 ms capture, 24454 ms preflight+elab, 27344 ms total
+  Notice     : UNVERIFIED_DEV_ONLY -- exited 3; cannot emit Receipt v3; re-run without --fast-check before claiming verification.
+REFACTOR_A_ZERO_EDIT_EXIT=3
+Assembler messages:
+Error: can't open u64 for reading: No such file or directory
+=== Refactor B diff (drop , 0 Proof.lean edits) ===
+--- ./target2_compact_size/lib.rs	2026-12-22 00:52:22.986208073 +0000
++++ ./target2_refactor_nocast/lib.rs	2026-12-22 01:13:28.012338307 +0000
+@@ -3,7 +3,7 @@
+         1
+     } else if n <= 0xffff {
+         3
+-    } else if n as u64 <= 0xffff_ffff {
++    } else if n <= 0xffff_ffff {
+         5
+     } else {
+         9
+WARNING: running in --fast-check unverified dev-only mode ([6/6] kernel replay and audit skipped); result is UNVERIFIED_DEV_ONLY and TAINTED (no receipt emitted)
+[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, exit 1)  [TAINTED RUN: fast_check_dev_mode]
+  ! TAINT    : fast_check_dev_mode (--fast-check)
+  Diagnostic : Proof.lean:130:27: error:
+  | Type mismatch
+  |   rfl
+  | has type
+  |   ?m.8 = ?m.8
+  | but is expected to have type
+  |   symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN]) = some compactPaths
+  Diagnostic : Proof.lean:127:16: error:
+  | Not a definitional equality: the left-hand side
+  |   symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN])
+  | is not definitionally equal to the right-hand side
+  |   some compactPaths
+  Detail     : Lean exited with status 1
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Hint       : Proof.lean:130:27: Type mismatch rfl has type ?m.8 = ?m.8 but is expected to have type symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.bod... (+1 more Lean diagnostic(s)). Check that the Rust body satisfies `Spec` and that indices/types in `Proof.lean` match `Captured.program`.
+REFACTOR_B_ZERO_EDIT_EXIT=1
+
+========================================================================================
+ORIGINAL #7933344221 RUN — `#print axioms` + REPAIRED REFACTOR B + REFACTOR A FULL VERIFY
+========================================================================================
+=== Direct #print axioms on Target 1 (plus) and Target 2 (compact_size) ===
+'Proof.verify' depends on axioms: [propext]
+'Proof.verify' depends on axioms: [propext]
+=== Verify repaired Refactor B (--fast-check then full verify) ===
+--- ./target2_compact_size/Proof.lean	2026-12-22 01:09:08.932587180 +0000
++++ ./target2_refactor_nocast/Proof.lean	2026-12-22 01:14:50.909242131 +0000
+@@ -109,7 +109,7 @@
+ private noncomputable def c2 : SymBool :=
+   .cmp .le symN (.lit ⟨.isize, false, BitVec.ofNat 128 65535⟩)
+ private noncomputable def c3 : SymBool :=
+-  .cmp .le (.cast .i64 false symN) (.lit ⟨.i64, false, BitVec.ofNat 128 4294967295⟩)
++  .cmp .le symN (.lit ⟨.isize, false, BitVec.ofNat 128 4294967295⟩)
+ 
+ private noncomputable def pcA : SymBool := symAndCond (.lit true) c1
+ private noncomputable def pcNot1 : SymBool := symAndCond (.lit true) (.not c1)
+@@ -149,10 +149,9 @@
+ private theorem eval_c3 {n : Nat} (hn : n < Spec.usize64Modulus) :
+     c3.eval (compactEnv n) = decide (n ≤ 4294967295) := by
+   dsimp only [c3, SymBool.eval, SymScalar.eval, symN, compactEnv]
+-  have hLit : truncateBitsComp .i64 (BitVec.ofNat 128 4294967295) = BitVec.ofNat 128 4294967295 := rfl
+-  rw [trunc_isize_of_lt hn, cast_usize_to_u64 hn, hLit]
+-  dsimp only
+-  rw [cmp_le_unsigned .i64 hn (by decide : 4294967295 < intWidthModulus .i64)]
++  have hLit : truncateBitsComp .isize (BitVec.ofNat 128 4294967295) = BitVec.ofNat 128 4294967295 := rfl
++  rw [trunc_isize_of_lt hn, hLit,
++      cmp_le_unsigned .isize hn (by decide : 4294967295 < intWidthModulus .isize)]
+ 
+ private theorem bool_and_true_iff {a b : Bool} : (a && b) = true ↔ a = true ∧ b = true := by
+   cases a <;> cases b <;> decide
+[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Selected   : 1 callable body/bodies verified (0 required item(s) unverified)
+=== Full verify on Refactor A (0 Proof.lean edits) ===
+[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Selected   : 1 callable body/bodies verified (0 required item(s) unverified)
+
+========================================================================================
+ORIGINAL #7933344221 RUN — TARGET 3 (`state::step`) CRATE CAPTURE DIAGNOSTICS
+========================================================================================
+=== Target 3 whole-crate capture (including derive(Debug, PartialEq, Eq, Clone, Copy)) ===
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[FAIL] VERIFICATION FAILED (unsupported in phase `capture`, exit 1)
+  Unsupported: 1 required item(s) outside supported MIR profile:
+               - `<After as core::fmt::Debug>::fmt`: non-local dyn trait `core::fmt::Debug` is unsupported
+  Diagnostic : 1 capture message(s):
+               - 1 required obligations are unsupported
+  Hint       : Unsupported MIR in `<After as core::fmt::Debug>::fmt`: non-local dyn trait `core::fmt::Debug` is unsupported. Narrow verification scope to a supported function with `--select <fn>`, or see `cargo anneal skill` for the MIR Profile v1 (scalar) and Profile v2 (references, raw pointers, and integer slices) bounds.
+  Artifacts  : ./target3_crate_all_art
+=== Target 3 whole-crate capture (with excluded_traits: [core::fmt::Debug]) ===
+[1/6] Staging inputs and resolving request ... ok (1 ms)
+[2/6] Capturing Rust MIR (aegis_state_step) ... ok (2854 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (15241 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (1534 ms)
+[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, exit 1)
+  Diagnostic : Proof.lean:8:8: error:
+  | don't know how to synthesize placeholder
+  | context:
+  | ⊢ Expected.claim
+  Diagnostic : Proof.lean:7:42: error:
+  | unsolved goals
+  | ⊢ Expected.claim
+  Detail     : Lean exited with status 1
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Hint       : Proof.lean:8:8: don't know how to synthesize placeholder context: ⊢ Expected.claim (+1 more Lean diagnostic(s)). Complete the remaining proof goal(s) in `Proof.lean` (or run `cargo anneal skill --example` for a worked `Proof.lean` template).
+  Artifacts  : ./target3_crate_nodebug_art
+
+========================================================================================
+ORIGINAL #7933344221 RUN — TARGET 3 (`state::step`) `execProgV2` TRANSITION CANARIES
+========================================================================================
+WARNING: running in --fast-check unverified dev-only mode ([6/6] kernel replay and audit skipped); result is UNVERIFIED_DEV_ONLY and TAINTED (no receipt emitted)
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[2/6] Capturing Rust MIR (aegis_state_step) ... ok (2875 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (15926 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (1224 ms)
+[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, exit 1)  [TAINTED RUN: fast_check_dev_mode]
+  ! TAINT    : fast_check_dev_mode (--fast-check)
+  Diagnostic : Proof.lean:32:8: error:
+  | don't know how to synthesize placeholder
+  | context:
+  | x✝ : Spec.stepCanariesHold Captured.program
+  | ⊢ Expected.claim
+  Diagnostic : Proof.lean:30:42: error:
+  | unsolved goals
+  | x✝ : Spec.stepCanariesHold Captured.program
+  | ⊢ Expected.claim
+  Detail     : Lean exited with status 1
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Hint       : Proof.lean:32:8: don't know how to synthesize placeholder context: x✝ : Spec.stepCanariesHold Captured.program ⊢ Expected.claim (+1 more Lean diagnostic(s)). Complete the remaining proof goal(s) in `Proof.lean` (or run `cargo anneal skill --example` for a worked `Proof.lean` template).
+
+========================================================================================
+ORIGINAL #7933344221 RUN — STANDALONE `lake build` (v4.35.0) + MUTANT `lake build` + INCREMENTAL REFACTOR A
+========================================================================================
+=== 1. Cold lake build (v4.35.0) ===
+info: aegis_anneal_compact_size: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/59] Built Trusted (409ms)
+✔ [3/59] Built Trusted.MirAst.Types (1.9s)
+✔ [4/59] Built Anneal.NatBitwise (1.9s)
+✔ [5/59] Built Anneal.InitLemmas (2.1s)
+✔ [6/59] Built Trusted.MirAst.Places (354ms)
+✔ [7/59] Built Anneal.AiPcc.BitArith (1.0s)
+✔ [8/59] Built Trusted.MirAst.Rvalues (772ms)
+✔ [9/59] Built Trusted.MirAst.Statements (413ms)
+✔ [10/59] Built Anneal.AiPcc.Tnum (2.1s)
+✔ [11/59] Built Anneal.AiPcc.WrappedInterval (2.1s)
+✔ [12/59] Built Trusted.MirAst.Terminators (3.8s)
+✔ [13/59] Built Trusted.MirAst.Body (405ms)
+✔ [14/59] Built Trusted.MirAst (123ms)
+✔ [15/59] Built Anneal.AiPcc.ReducedProduct (2.4s)
+✔ [16/59] Built Captured (226ms)
+✔ [17/59] Built Trusted.MirModel (547ms)
+✔ [18/59] Built Trusted.MirSemantics.Ops (544ms)
+✔ [19/59] Built Anneal.Framework.StepWp (1.3s)
+✔ [20/59] Built Trusted.MirSemantics.Enum (2.1s)
+✔ [21/59] Built Anneal.PureLift.BvLin (1.6s)
+✔ [22/59] Built Trusted.MirSemantics.Layout (500ms)
+✔ [23/59] Built Trusted.MirSemantics.Memory (722ms)
+✔ [24/59] Built Trusted.MirSemantics.TreeBorrows (1.5s)
+✔ [25/59] Built Trusted.MirSemantics.Bytes (3.9s)
+✔ [26/59] Built Trusted.MirSemantics.CoreContracts (2.7s)
+✔ [27/59] Built Trusted.MirSemantics.State (2.9s)
+✔ [28/59] Built Trusted.MirSemantics.Step.V1Core (693ms)
+✔ [29/59] Built Trusted.MirSemantics.AllocContracts (1.2s)
+✔ [30/59] Built Trusted.MirSemantics.Step.PlacesV2 (3.2s)
+✔ [31/59] Built Trusted.MirSemantics.Step.CoreDispatchV2 (2.6s)
+✔ [32/59] Built Trusted.MirSemantics.Step.RvaluesV2 (5.1s)
+✔ [33/59] Built Trusted.MirSemantics.Step.AssignV2 (3.4s)
+✔ [34/59] Built Trusted.MirSemantics.Step.CallsTermV2 (2.7s)
+✔ [35/59] Built Trusted.MirSemantics.Step.EvalStep (384ms)
+✔ [36/59] Built Trusted.MirSemantics.Step (138ms)
+✔ [37/59] Built Trusted.MirSemantics.Boundary (875ms)
+✔ [38/59] Built Trusted.MirSemantics.Contract (265ms)
+✔ [39/59] Built Trusted.MirSemantics.CanaryFixtures (463ms)
+✔ [40/59] Built Trusted.MirSemantics (634ms)
+✔ [41/59] Built Spec (384ms)
+✔ [42/59] Built Expected (357ms)
+✔ [43/59] Built Anneal.MirWp.Core (1.2s)
+✔ [44/59] Built Anneal.MirWp.Scalars (4.5s)
+✔ [45/59] Built Anneal.MirTotal.Ops (6.0s)
+✔ [46/59] Built Anneal.AiPcc.MirBridge (6.4s)
+✔ [47/59] Built Anneal.MirWp.Reflection (10s)
+✔ [48/59] Built Anneal.AiPcc.MirTransfer (6.2s)
+✔ [49/59] Built Anneal.MirWp.Execution (4.1s)
+✔ [50/59] Built Anneal.MirWp (145ms)
+✔ [51/59] Built Anneal.AiPcc.MirPcc (3.1s)
+✔ [52/59] Built Anneal.MirTotal.StepCore (5.7s)
+✔ [53/59] Built Anneal.MirSymExec.TyEq (67s)
+✔ [54/59] Built Anneal.MirSymExec.Expr (4.1s)
+✔ [55/59] Built Anneal.MirSymExec.Stmt (5.0s)
+✔ [56/59] Built Anneal.MirSymExec.Exec (9.7s)
+✔ [57/59] Built Anneal.MirSymExec (154ms)
+✔ [58/59] Built Proof (3.6s)
+Build completed successfully (59 jobs).
+COLD_LAKE_BUILD_V435: exit=0 wall=152.61s peak_rss=779.6 MiB (798272 KiB)
+=== 2. Export via scripts/lean_export.lean & lake check --from-export --paranoid (v4.35.0) ===
+EXPORT_V435: exit=1 size=139 bytes wall=1.80s
+core/scripts/lean_export.lean:58:65: error(lean.unknownIdentifier): Unknown constant `getObjTagNat`
+
+=== 3. Negative mutant control under lake build (Captured.lean from n <= 253) ===
+✔ [56/59] Built Captured (235ms)
+✔ [57/59] Built Expected (144ms)
+✖ [58/59] Building Proof (6.9s)
+trace: .> LEAN_PATH=./lake_compact_size/.lake/build/lib/lean ./elan/toolchains/leanprover--lean4---v4.35.0/bin/lean ./lake_compact_size/Proof.lean -o ./lake_compact_size/.lake/build/lib/lean/Proof.olean -i ./lake_compact_size/.lake/build/lib/lean/Proof.ilean -c ./lake_compact_size/.lake/build/ir/Proof.c --setup ./lake_compact_size/.lake/build/ir/Proof.setup.json --json
+error: Proof.lean:127:0: Not a definitional equality: the left-hand side
+  symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN])
+is not definitionally equal to the right-hand side
+  some compactPaths
+error: Proof.lean:130:27: Type mismatch
+  rfl
+has type
+  ?m.8 = ?m.8
+but is expected to have type
+  symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN]) = some compactPaths
+Some required targets logged failures:
+- Proof
+error: build failed
+MUTANT_LAKE_BUILD_EXIT=1
+=== 4. Restore valid Captured.lean + measure incremental lake build on Refactor A ===
+[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Selected   : 1 callable body/bodies verified (0 required item(s) unverified)
+✔ [56/59] Built Captured (251ms)
+✔ [57/59] Built Expected (141ms)
+✔ [58/59] Built Proof (5.8s)
+Build completed successfully (59 jobs).
+INCREMENTAL_LAKE_BUILD_REFACTOR_A: exit=0 wall=6.31s peak_rss=1581.0 MiB (1618952 KiB)
+
+========================================================================================
+ORIGINAL #7933344221 RUN — STANDALONE `lake build` ON `Lean v4.36.0`
+========================================================================================
+=== Testing cold lake build on Lean v4.36.0 (our repo's G2 toolchain!) ===
+info: aegis_anneal_compact_size: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/116] Built Trusted (417ms)
+✔ [4/116] Built Anneal.NatBitwise (1.9s)
+✔ [6/116] Built Trusted.MirAst.Types (2.1s)
+✔ [8/116] Built Anneal.InitLemmas (2.0s)
+✔ [10/116] Built Trusted.MirAst.Places (321ms)
+✔ [12/116] Built Anneal.AiPcc.BitArith (904ms)
+✔ [14/116] Built Trusted.MirAst.Rvalues (599ms)
+✔ [16/116] Built Trusted.MirAst.Statements (445ms)
+✔ [18/116] Built Anneal.AiPcc.WrappedInterval (1.0s)
+✔ [20/116] Built Anneal.AiPcc.Tnum (2.0s)
+✔ [22/116] Built Trusted.MirAst.Terminators (3.8s)
+✔ [24/116] Built Trusted.MirAst.Body (442ms)
+✔ [26/116] Built Trusted.MirAst (135ms)
+✔ [28/116] Built Anneal.AiPcc.ReducedProduct (2.7s)
+✔ [30/116] Built Captured (330ms)
+✔ [32/116] Built Trusted.MirModel (683ms)
+✔ [34/116] Built Trusted.MirSemantics.Ops (528ms)
+✔ [36/116] Built Anneal.Framework.StepWp (1.3s)
+✔ [38/116] Built Trusted.MirSemantics.Enum (1.7s)
+✔ [40/116] Built Anneal.PureLift.BvLin (1.3s)
+✔ [42/116] Built Trusted.MirSemantics.Layout (464ms)
+✔ [44/116] Built Trusted.MirSemantics.Memory (828ms)
+✔ [46/116] Built Trusted.MirSemantics.TreeBorrows (1.7s)
+✔ [48/116] Built Trusted.MirSemantics.Bytes (3.0s)
+✔ [50/116] Built Trusted.MirSemantics.CoreContracts (2.5s)
+✔ [52/116] Built Trusted.MirSemantics.State (2.6s)
+✔ [54/116] Built Trusted.MirSemantics.Step.V1Core (657ms)
+✔ [56/116] Built Trusted.MirSemantics.AllocContracts (1.3s)
+✔ [58/116] Built Trusted.MirSemantics.Step.PlacesV2 (3.1s)
+✔ [60/116] Built Trusted.MirSemantics.Step.CoreDispatchV2 (2.7s)
+✔ [62/116] Built Trusted.MirSemantics.Step.RvaluesV2 (4.7s)
+✔ [64/116] Built Trusted.MirSemantics.Step.AssignV2 (3.1s)
+✔ [66/116] Built Trusted.MirSemantics.Step.CallsTermV2 (2.5s)
+✔ [68/116] Built Trusted.MirSemantics.Step.EvalStep (385ms)
+✔ [70/116] Built Trusted.MirSemantics.Step (161ms)
+✔ [72/116] Built Trusted.MirSemantics.Boundary (843ms)
+✔ [74/116] Built Trusted.MirSemantics.Contract (268ms)
+✔ [76/116] Built Trusted.MirSemantics.CanaryFixtures (475ms)
+✔ [78/116] Built Trusted.MirSemantics (639ms)
+✔ [80/116] Built Spec (321ms)
+✔ [82/116] Built Expected (232ms)
+✔ [84/116] Built Anneal.MirWp.Core (1.3s)
+✔ [86/116] Built Anneal.MirWp.Scalars (4.4s)
+✔ [88/116] Built Anneal.MirTotal.Ops (5.0s)
+✔ [90/116] Built Anneal.AiPcc.MirBridge (6.5s)
+✔ [92/116] Built Anneal.MirWp.Reflection (10s)
+✔ [94/116] Built Anneal.AiPcc.MirTransfer (5.0s)
+✔ [96/116] Built Anneal.MirWp.Execution (4.1s)
+✔ [98/116] Built Anneal.MirWp (195ms)
+✔ [100/116] Built Anneal.AiPcc.MirPcc (2.6s)
+✔ [102/116] Built Anneal.MirTotal.StepCore (5.6s)
+✔ [104/116] Built Anneal.MirSymExec.TyEq (69s)
+✔ [106/116] Built Anneal.MirSymExec.Expr (4.6s)
+✔ [108/116] Built Anneal.MirSymExec.Stmt (5.4s)
+✔ [110/116] Built Anneal.MirSymExec.Exec (10s)
+✔ [112/116] Built Anneal.MirSymExec (153ms)
+✔ [114/116] Built Proof (4.4s)
+Build completed successfully (116 jobs).
+COLD_LAKE_BUILD_V436: exit=0 wall=154.76s peak_rss=778.9 MiB (797592 KiB)
+=== Running repo scripts/lean_check.py (and --paranoid) on Lean v4.36.0 ===
+| `./lake_compact_size` | missing Anneal/AiPcc.lean, Anneal/Auto/LinCert.lean, Anneal/Auto.lean, Anneal/Backend/CongruenceDagCtx.lean, Anneal/Backend/CtxFact.lean, Anneal/Backend/PassRefines.lean, Anneal/Backend/Rules.lean, Anneal/Backend.lean, Anneal/BitTrieLrat.lean, Anneal/BitVec.lean, Anneal/BitVecArith.lean, Anneal/CallSummaryV2.lean, Anneal/ClassicalEm.lean, Anneal/Codec/Utf.lean, Anneal/ConjunctiveWp/Wlp.lean, Anneal/Core/BlockTree.lean, Anneal/Core/SpecRealizability.lean, Anneal/Core/StageCut.lean, Anneal/EffectGenV2.lean, Anneal/ElfAArch64/AbiAndStride.lean, Anneal/ElfAArch64/Decode.lean, Anneal/ElfAArch64/ProgramHdrsAndCt.lean, Anneal/ElfAArch64/RelocAndElf.lean, Anneal/ElfAArch64.lean, Anneal/ElfX86/DeadFlagAndSfi.lean, Anneal/ElfX86/PrefixDecode.lean, Anneal/ElfX86/ProgramHdrsAndCt.lean, Anneal/ElfX86/RelocAndElf.lean, Anneal/ElfX86.lean, Anneal/Firewall.lean, Anneal/Framework/Link.lean, Anneal/Framework.lean, Anneal/Hybrid/ExtGateKit.lean, Anneal/Hybrid.lean, Anneal/LeBytes.lean, Anneal/LinearArith.lean, Anneal/ListChunks.lean, Anneal/LoopInv.lean, Anneal/LoopInvV2.lean, Anneal/MirSymExec/Bits.lean, Anneal/MirSymExec/SymTree.lean, Anneal/MirSymExec/V2/AutoCuts.lean, Anneal/MirSymExec/V2/BinTreeLocals.lean, Anneal/MirSymExec/V2/Exec/AstHelpers.lean, Anneal/MirSymExec/V2/Exec/CopyHazard.lean, Anneal/MirSymExec/V2/Exec/Eval.lean, Anneal/MirSymExec/V2/Exec/OpsAndCoreCalls.lean, Anneal/MirSymExec/V2/Exec/Step.lean, Anneal/MirSymExec/V2/Exec.lean, Anneal/MirSymExec/V2/MemLaws.lean, Anneal/MirSymExec/V2/MemLawsBytes.lean, Anneal/MirSymExec/V2/MemLawsCodec.lean, Anneal/MirSymExec/V2/Soundness/Adequacy.lean, Anneal/MirSymExec/V2/Soundness/CoreCalls.lean, Anneal/MirSymExec/V2/Soundness/TermSteps.lean, Anneal/MirSymExec/V2/Soundness/Tree.lean, Anneal/MirSymExec/V2/Soundness.lean, Anneal/MirSymExec/V2/SoundnessCopyHazard.lean, Anneal/MirSymExec/V2/SoundnessHelpers.lean, Anneal/MirSymExec/V2/SoundnessOperand.lean, Anneal/MirSymExec/V2/SoundnessStmt.lean, Anneal/MirSymExec/V2/Values.lean, Anneal/MirSymExec/V2.lean, Anneal/MirSymExecCall.lean, Anneal/MirWp/LeBytesBridge.lean, Anneal/MirWp/MarkerCrate.lean, Anneal/MirWp/ProofErgonomics.lean, Anneal/MirWp/TbFraming.lean, Anneal/MirWp/V2Memory/Core.lean, Anneal/MirWp/V2Memory/InitPlaces.lean, Anneal/MirWp/V2Memory/RefValidCore.lean, Anneal/MirWp/V2Memory/RefValidVec.lean, Anneal/MirWp/V2Memory/Refs.lean, Anneal/MirWp/V2Memory.lean, Anneal/MirWp/V2ReturnMem.lean, Anneal/MirWp/V2StepShield.lean, Anneal/PTree.lean, Anneal/PureExecV2.lean, Anneal/PushElemV2.lean, Anneal/RepAlgebra/Core.lean, Anneal/RepAlgebra/Dst.lean, Anneal/RepAlgebra/RoundUp.lean, Anneal/RepAlgebra/SubobjectSpan.lean, Anneal/SafeTwin/BiAlign.lean, Anneal/SafeTwin/Equiv.lean, Anneal/SafeTwin/V2.lean, Anneal/SafeTwin.lean, Anneal/Scalar.lean, Anneal/SccSharding/BinChunkTree.lean, Anneal/SccSharding/InterprocCallModel.lean, Anneal/SccSharding.lean, Anneal/SetterExecV2.lean, Anneal/SpineForce.lean, Anneal/VecBytesV2.lean, Anneal/VecFrameV2.lean, Anneal/WlpInvV2.lean, Anneal/WlpStepV2.lean, Anneal/Wp.lean, Trusted/Concurrency.lean, Trusted/Framework/Bridge.lean, Trusted/Framework/Instances.lean, Trusted/Framework/Link.lean, Trusted/Framework.lean, Trusted/MirAst/TargetProfile.lean | not run | 0.0 min | 1 MiB |
+::error::./lake_compact_size: no fresh .olean from the default targets: Anneal/AiPcc.lean, Anneal/Auto/LinCert.lean, Anneal/Auto.lean, Anneal/Backend/CongruenceDagCtx.lean, Anneal/Backend/CtxFact.lean, Anneal/Backend/PassRefines.lean, Anneal/Backend/Rules.lean, Anneal/Backend.lean, Anneal/BitTrieLrat.lean, Anneal/BitVec.lean, Anneal/BitVecArith.lean, Anneal/CallSummaryV2.lean, Anneal/ClassicalEm.lean, Anneal/Codec/Utf.lean, Anneal/ConjunctiveWp/Wlp.lean, Anneal/Core/BlockTree.lean, Anneal/Core/SpecRealizability.lean, Anneal/Core/StageCut.lean, Anneal/EffectGenV2.lean, Anneal/ElfAArch64/AbiAndStride.lean, Anneal/ElfAArch64/Decode.lean, Anneal/ElfAArch64/ProgramHdrsAndCt.lean, Anneal/ElfAArch64/RelocAndElf.lean, Anneal/ElfAArch64.lean, Anneal/ElfX86/DeadFlagAndSfi.lean, Anneal/ElfX86/PrefixDecode.lean, Anneal/ElfX86/ProgramHdrsAndCt.lean, Anneal/ElfX86/RelocAndElf.lean, Anneal/ElfX86.lean, Anneal/Firewall.lean, Anneal/Framework/Link.lean, Anneal/Framework.lean, Anneal/Hybrid/ExtGateKit.lean, Anneal/Hybrid.lean, Anneal/LeBytes.lean, Anneal/LinearArith.lean, Anneal/ListChunks.lean, Anneal/LoopInv.lean, Anneal/LoopInvV2.lean, Anneal/MirSymExec/Bits.lean, Anneal/MirSymExec/SymTree.lean, Anneal/MirSymExec/V2/AutoCuts.lean, Anneal/MirSymExec/V2/BinTreeLocals.lean, Anneal/MirSymExec/V2/Exec/AstHelpers.lean, Anneal/MirSymExec/V2/Exec/CopyHazard.lean, Anneal/MirSymExec/V2/Exec/Eval.lean, Anneal/MirSymExec/V2/Exec/OpsAndCoreCalls.lean, Anneal/MirSymExec/V2/Exec/Step.lean, Anneal/MirSymExec/V2/Exec.lean, Anneal/MirSymExec/V2/MemLaws.lean, Anneal/MirSymExec/V2/MemLawsBytes.lean, Anneal/MirSymExec/V2/MemLawsCodec.lean, Anneal/MirSymExec/V2/Soundness/Adequacy.lean, Anneal/MirSymExec/V2/Soundness/CoreCalls.lean, Anneal/MirSymExec/V2/Soundness/TermSteps.lean, Anneal/MirSymExec/V2/Soundness/Tree.lean, Anneal/MirSymExec/V2/Soundness.lean, Anneal/MirSymExec/V2/SoundnessCopyHazard.lean, Anneal/MirSymExec/V2/SoundnessHelpers.lean, Anneal/MirSymExec/V2/SoundnessOperand.lean, Anneal/MirSymExec/V2/SoundnessStmt.lean, Anneal/MirSymExec/V2/Values.lean, Anneal/MirSymExec/V2.lean, Anneal/MirSymExecCall.lean, Anneal/MirWp/LeBytesBridge.lean, Anneal/MirWp/MarkerCrate.lean, Anneal/MirWp/ProofErgonomics.lean, Anneal/MirWp/TbFraming.lean, Anneal/MirWp/V2Memory/Core.lean, Anneal/MirWp/V2Memory/InitPlaces.lean, Anneal/MirWp/V2Memory/RefValidCore.lean, Anneal/MirWp/V2Memory/RefValidVec.lean, Anneal/MirWp/V2Memory/Refs.lean, Anneal/MirWp/V2Memory.lean, Anneal/MirWp/V2ReturnMem.lean, Anneal/MirWp/V2StepShield.lean, Anneal/PTree.lean, Anneal/PureExecV2.lean, Anneal/PushElemV2.lean, Anneal/RepAlgebra/Core.lean, Anneal/RepAlgebra/Dst.lean, Anneal/RepAlgebra/RoundUp.lean, Anneal/RepAlgebra/SubobjectSpan.lean, Anneal/SafeTwin/BiAlign.lean, Anneal/SafeTwin/Equiv.lean, Anneal/SafeTwin/V2.lean, Anneal/SafeTwin.lean, Anneal/Scalar.lean, Anneal/SccSharding/BinChunkTree.lean, Anneal/SccSharding/InterprocCallModel.lean, Anneal/SccSharding.lean, Anneal/SetterExecV2.lean, Anneal/SpineForce.lean, Anneal/VecBytesV2.lean, Anneal/VecFrameV2.lean, Anneal/WlpInvV2.lean, Anneal/WlpStepV2.lean, Anneal/Wp.lean, Trusted/Concurrency.lean, Trusted/Framework/Bridge.lean, Trusted/Framework/Instances.lean, Trusted/Framework/Link.lean, Trusted/Framework.lean, Trusted/MirAst/TargetProfile.lean
+
+========================================================================================
+ORIGINAL #7933344221 RUN — 5-KERNEL REPLAY VIA `scripts/lean_check.py --paranoid` ON `Lean v4.36.0`
+========================================================================================
+Pruned 104 un-imported .lean files; remaining .lean count: 57
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Uses axioms: propext
+| `./lake_compact_size` | all 57 modules and 0 exe roots built | accepted | 1.8 min | 2090 MiB |
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+[anonymous]:thmDecl Anneal.MirSymExec.parityCheck_192: lean4lean took 1004
+[anonymous]:defnDecl Anneal.MirSymExec.mirTyEqExact_eq._f: lean4lean took 2906
+[anonymous]:thmDecl Anneal.MirSymExec.parityCheck_64: lean4lean took 1006
+checked 12735 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 4 inductive blocks modelled in-process: Trusted.MirAst.MirTy, Trusted.MirSemantics.Val, Trusted.MirSemantics.TbTagVal, Lean.Syntax (201 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 12735 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 4 inductive blocks modelled in-process: Trusted.MirAst.MirTy, Trusted.MirSemantics.Val, Trusted.MirSemantics.TbTagVal, Lean.Syntax (201 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 12735 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Uses axioms: propext
+| `./lake_compact_size` | all 57 modules and 0 exe roots built | accepted | 3.9 min | 2090 MiB |
+
+========================================================================================
+FOLLOW-UP #7933981363 — TWO-PART `< 253` -> `<= 253` NEGATIVE CONTROL & `Disproof.lean` `#print axioms` ON `Lean v4.36.0`
+========================================================================================
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== (2a) UNCHANGED Proof.lean ON LEAN v4.36.0 ===
+RC_2A_V436=1
+✔ [94/116] Built Anneal.AiPcc.MirTransfer (6.7s)
+✔ [96/116] Built Anneal.MirWp.Execution (4.3s)
+✔ [98/116] Built Anneal.MirWp (153ms)
+✔ [100/116] Built Anneal.AiPcc.MirPcc (2.6s)
+✔ [102/116] Built Anneal.MirTotal.StepCore (5.7s)
+✔ [104/116] Built Anneal.MirSymExec.TyEq (64s)
+✔ [106/116] Built Anneal.MirSymExec.Expr (3.6s)
+✔ [108/116] Built Anneal.MirSymExec.Stmt (4.8s)
+✔ [110/116] Built Anneal.MirSymExec.Exec (10s)
+✔ [112/116] Built Anneal.MirSymExec (160ms)
+✖ [114/116] Building Proof (6.6s)
+trace: .> LEAN_PATH=disproof_pkg/.lake/build/lib/lean ./elan/toolchains/leanprover--lean4---v4.36.0/bin/lean disproof_pkg/Proof.lean -o disproof_pkg/.lake/build/lib/lean/Proof.olean -i disproof_pkg/.lake/build/lib/lean/Proof.ilean -c disproof_pkg/.lake/build/ir/Proof.c --setup disproof_pkg/.lake/build/ir/Proof.setup.json --json
+error: Proof.lean:127:0: Not a definitional equality: the left-hand side
+  symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN])
+is not definitionally equal to the right-hand side
+  some compactPaths
+error: Proof.lean:130:27: Type mismatch
+  rfl
+has type
+  ?m.8 = ?m.8
+but is expected to have type
+  symRunPaths Captured.body_0 32 (SymBool.lit true) (symEntry Captured.body_0 [SymVal.scalar symN]) = some compactPaths
+Some required targets logged failures:
+- Proof
+error: build failed
+=== (2b) BUILDING Disproof.lean ON LEAN v4.36.0 ===
+✔ [72/74] Built Disproof (298ms)
+Build completed successfully (74 jobs).
+=== #print axioms ON Disproof THEOREMS (LEAN v4.36.0) ===
+'Disproof.rules_spec_at_253' does not depend on any axioms
+'Disproof.mutant_exec_at_253' depends on axioms: [propext]
+'Disproof.mutant_behavior_at_253' depends on axioms: [propext]
+'Disproof.mutant_refutes_spec' depends on axioms: [propext]
+'Disproof.mutant_refutes_unit_theorem' depends on axioms: [propext]
+
+========================================================================================
+FOLLOW-UP #7933981363 — 5-KERNEL REPLAY OF `Disproof.lean` (`lake check --from-export --paranoid`) ON `Lean v4.36.0`
+========================================================================================
+=== EXPORTING Disproof VIA scripts/lean_export.lean ===
+a24a4429839eac6cb93bc54b0360187cd7076d6e65485723252842843dbcf308  disproof_export.ndjson
+=== REPLAYING Disproof ACROSS ALL 5 KERNELS (lake check --from-export --paranoid) ===
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 1396 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 2 inductive blocks modelled in-process: Trusted.MirAst.MirTy, Trusted.MirSemantics.Val (148 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 1396 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 2 inductive blocks modelled in-process: Trusted.MirAst.MirTy, Trusted.MirSemantics.Val (148 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 1396 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Uses axioms: propext
+

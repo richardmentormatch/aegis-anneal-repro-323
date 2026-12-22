@@ -1,0 +1,36 @@
+--- a/lib.rs
++++ b/lib.rs
+@@ -3,7 +3,7 @@
+         1
+     } else if n <= 0xffff {
+         3
+-    } else if n as u64 <= 0xffff_ffff {
++    } else if n <= 0xffff_ffff {
+         5
+     } else {
+         9
+--- a/Proof.lean
++++ b/Proof.lean
+@@ -109,7 +109,7 @@
+ private noncomputable def c2 : SymBool :=
+   .cmp .le symN (.lit ⟨.isize, false, BitVec.ofNat 128 65535⟩)
+ private noncomputable def c3 : SymBool :=
+-  .cmp .le (.cast .i64 false symN) (.lit ⟨.i64, false, BitVec.ofNat 128 4294967295⟩)
++  .cmp .le symN (.lit ⟨.isize, false, BitVec.ofNat 128 4294967295⟩)
+ 
+ private noncomputable def pcA : SymBool := symAndCond (.lit true) c1
+ private noncomputable def pcNot1 : SymBool := symAndCond (.lit true) (.not c1)
+@@ -149,10 +149,9 @@
+ private theorem eval_c3 {n : Nat} (hn : n < Spec.usize64Modulus) :
+     c3.eval (compactEnv n) = decide (n ≤ 4294967295) := by
+   dsimp only [c3, SymBool.eval, SymScalar.eval, symN, compactEnv]
+-  have hLit : truncateBitsComp .i64 (BitVec.ofNat 128 4294967295) = BitVec.ofNat 128 4294967295 := rfl
+-  rw [trunc_isize_of_lt hn, cast_usize_to_u64 hn, hLit]
+-  dsimp only
+-  rw [cmp_le_unsigned .i64 hn (by decide : 4294967295 < intWidthModulus .i64)]
++  have hLit : truncateBitsComp .isize (BitVec.ofNat 128 4294967295) = BitVec.ofNat 128 4294967295 := rfl
++  rw [trunc_isize_of_lt hn, hLit,
++      cmp_le_unsigned .isize hn (by decide : 4294967295 < intWidthModulus .isize)]
+ 
+ private theorem bool_and_true_iff {a b : Bool} : (a && b) = true ↔ a = true ∧ b = true := by
+   cases a <;> cases b <;> decide

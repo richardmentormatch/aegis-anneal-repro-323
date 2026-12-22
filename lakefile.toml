@@ -1,0 +1,20 @@
+name = "aegis_anneal_compact_size"
+defaultTargets = ["Proof"]
+
+[[lean_lib]]
+name = "Trusted"
+
+[[lean_lib]]
+name = "Anneal"
+
+[[lean_lib]]
+name = "Captured"
+
+[[lean_lib]]
+name = "Spec"
+
+[[lean_lib]]
+name = "Expected"
+
+[[lean_lib]]
+name = "Proof"
